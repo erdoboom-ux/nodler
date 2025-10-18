@@ -28,6 +28,15 @@ mode = "sequential"
 task = "shell.exec"
 args = "cd videosdk-rtc-react-sdk-example && npm start"
 
+[[workflows.workflow]]
+name = "Run Backend"
+author = 47921276
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "node server/index.js"
+
 [[ports]]
 localPort = 3000
 externalPort = 80
