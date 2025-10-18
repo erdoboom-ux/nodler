@@ -1,0 +1,31 @@
+Here is the problem summary, formatted for easy copy-pasting.
+Problem Summary for Claude
+Goal: Integrate VideoSDK for group and one-on-one video calls into an existing Expo (SDK 50+) React Native application.
+Current Status: After extensive debugging, initiating a video call results in a blank black screen. The crash happens silently in the native layer, immediately after the <MeetingProvider> component from VideoSDK is rendered.
+Key Information & Debugging Logs
+The Code Flow Works: Debug logs confirm that the UI button press, the API call to create a meetingId, and the rendering of the call screen component all execute successfully.
+Final Log Output: The last logs seen in the terminal before the blank screen are always the same:
+code
+Log
+LOG  [DEBUG] Step 1: User selected video call. Attempting to create meeting.
+ LOG  [DEBUG] Step 2: Successfully created meetingId: (some-id)
+ LOG  [DEBUG] Step 3: Call Screen (MeetingProvider) is rendering with meetingId: (some-id)
+ LOG  [DEBUG] CONFIG being passed to MeetingProvider: { ... }
+ LOG  [DEBUG] TOKEN being passed to MeetingProvider: ...
+ LOG  Bluetooth Connect Permission Granted
+Critically, the onMeetingJoined event (our "Step 4") never fires.
+The Crash is Silent & Native:
+An onError prop on the <MeetingProvider> does not catch the error.
+A React ErrorBoundary component wrapped around the <MeetingProvider> also does not catch the error.
+This proves the crash is happening at a very low native level, outside of the React lifecycle, preventing any UI from rendering.
+Summary of Actions Already Taken (What Did Not Work)
+Resolved Initial Library Conflicts: An old, separate react-native-webrtc implementation for 1-to-1 calls was found and completely removed. The project now exclusively uses @videosdk.live/react-native-sdk.
+Fixed Native Permissions: The app was missing Android permissions. BLUETOOTH_CONNECT, CAMERA, and RECORD_AUDIO were all successfully added via the app.json file. The logs confirm the permissions are now granted.
+Attempted Version Alignments:
+Initially used the latest SDK versions.
+Downgraded @videosdk.live/react-native-sdk to 0.3.4 and react-native-webrtc to 118.0.5 to perfectly match the official working example. This did not fix the issue.
+Upgraded back to the latest stable versions (@videosdk.live/react-native-sdk@0.4.1 and react-native-webrtc@118.0.7). This did not fix the issue.
+Disabled React Native's New Architecture: The "newArchEnabled": true flag in app.json was identified as a potential incompatibility. It has been set to false.
+Forced Full Native Rebuilds: After every significant change (permissions, versioning, architecture), the project was completely rebuilt using npx expo run:android. The native Gradle cache was also cleaned manually with ./gradlew clean. These steps did not resolve the final blank screen.
+Core Problem Statement
+The application is experiencing a silent, un-catchable native crash originating from the <MeetingProvider> component of @videosdk.live/react-native-sdk. The root cause is almost certainly a deep, low-level incompatibility between the Expo SDK version (50+) of this project and the specific version of the VideoSDK native modules. The official example works because it uses an older stack (Expo SDK 48) where these versions are compatible. The blank screen is the symptom of this native crash.
