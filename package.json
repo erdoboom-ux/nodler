@@ -10,6 +10,7 @@
     "@videosdk.live/react-sdk": "^0.4.3",
     "cors": "^2.8.5",
     "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
     "lottie-react": "^2.4.1",
     "node-fetch": "^3.3.2",
     "postcss-flexbugs-fixes": "^5.0.2",
