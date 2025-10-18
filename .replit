@@ -37,6 +37,19 @@ mode = "sequential"
 task = "shell.exec"
 args = "node src/server/index.js"
 
+[[workflows.workflow]]
+name = "Run Full Stack"
+author = 47921276
+mode = "parallel"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm start"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "node src/server/index.js"
+
 [[ports]]
 localPort = 3000
 externalPort = 80
