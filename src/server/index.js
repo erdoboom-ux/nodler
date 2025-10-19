@@ -68,6 +68,7 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
         'Authorization': token,
         'Content-Type': 'application/json',
       },
+      body: JSON.stringify({}),
     });
 
     console.log(`[CREATE-MEETING] VideoSDK API response status: ${response.status}`);
