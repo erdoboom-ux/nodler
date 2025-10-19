@@ -60,7 +60,8 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
       { expiresIn: '24h', algorithm: 'HS256' }
     );
 
-    console.log(`[CREATE-MEETING] Token generated, calling VideoSDK API...`);
+    console.log(`[CREATE-MEETING] Token generated (first 50 chars): ${token.substring(0, 50)}...`);
+    console.log(`[CREATE-MEETING] Calling VideoSDK API...`);
 
     const response = await fetch(`${VIDEOSDK_API_ENDPOINT}/v2/rooms`, {
       method: 'POST',
@@ -71,9 +72,20 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
     });
 
     console.log(`[CREATE-MEETING] VideoSDK API response status: ${response.status}`);
+    console.log(`[CREATE-MEETING] VideoSDK API response headers:`, response.headers.raw());
 
-    const data = await response.json();
-    console.log(`[CREATE-MEETING] VideoSDK API response data:`, JSON.stringify(data, null, 2));
+    const responseText = await response.text();
+    console.log(`[CREATE-MEETING] Raw response body:`, responseText);
+
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (e) {
+      console.error(`[CREATE-MEETING] Failed to parse response as JSON:`, e);
+      return res.status(500).json({ error: 'Invalid API response', details: responseText });
+    }
+
+    console.log(`[CREATE-MEETING] Parsed response data:`, JSON.stringify(data, null, 2));
 
     if (data.roomId) {
       console.log(`[CREATE-MEETING] Meeting created successfully: ${data.roomId}`);
