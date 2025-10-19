@@ -46,7 +46,10 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
     const { groupId } = req.params;
     const { callType = 'video' } = req.body;
 
+    console.log(`[CREATE-MEETING] Request received for group: ${groupId}, callType: ${callType}`);
+
     if (!VIDEOSDK_API_KEY || !VIDEOSDK_SECRET) {
+      console.error('[CREATE-MEETING] Missing VideoSDK credentials');
       return res.status(500).json({ error: 'VideoSDK credentials not configured' });
     }
 
@@ -57,6 +60,8 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
       { expiresIn: '24h', algorithm: 'HS256' }
     );
 
+    console.log(`[CREATE-MEETING] Token generated, calling VideoSDK API...`);
+
     const response = await fetch(`${VIDEOSDK_API_ENDPOINT}/v2/rooms`, {
       method: 'POST',
       headers: {
@@ -65,9 +70,13 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
       },
     });
 
+    console.log(`[CREATE-MEETING] VideoSDK API response status: ${response.status}`);
+
     const data = await response.json();
+    console.log(`[CREATE-MEETING] VideoSDK API response data:`, JSON.stringify(data, null, 2));
 
     if (data.roomId) {
+      console.log(`[CREATE-MEETING] Meeting created successfully: ${data.roomId}`);
       res.json({
         success: true,
         meetingId: data.roomId,
@@ -77,12 +86,13 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
         message: `${callType === 'audio' ? 'Voice' : 'Video'} call created successfully`,
       });
     } else {
-      console.error('VideoSDK API error:', data);
+      console.error('[CREATE-MEETING] VideoSDK API error:', data);
       res.status(400).json({ error: data.error || 'Failed to create meeting', details: data });
     }
   } catch (error) {
-    console.error('Error creating meeting:', error.message, error.stack);
-    res.status(500).json({ error: 'Internal server error', message: error.message });
+    console.error('[CREATE-MEETING] Exception caught:', error.message);
+    console.error('[CREATE-MEETING] Stack trace:', error.stack);
+    res.status(500).json({ error: 'Internal server error', message: error.message, stack: error.stack });
   }
 });
 
