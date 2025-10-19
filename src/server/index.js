@@ -65,7 +65,7 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
     const response = await fetch(`${VIDEOSDK_API_ENDPOINT}/v2/rooms`, {
       method: 'POST',
       headers: {
-        'Authorization': token,
+        'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
     });
@@ -115,7 +115,7 @@ app.get('/api/group/:groupId/validate-meeting/:meetingId', async (req, res) => {
     const response = await fetch(`${VIDEOSDK_API_ENDPOINT}/v2/rooms/validate/${meetingId}`, {
       method: 'GET',
       headers: {
-        'Authorization': token,
+        'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
     });
@@ -163,7 +163,7 @@ app.post('/api/group/:groupId/end-meeting/:meetingId', async (req, res) => {
     const response = await fetch(`${VIDEOSDK_API_ENDPOINT}/v2/rooms/${meetingId}/end`, {
       method: 'POST',
       headers: {
-        'Authorization': token,
+        'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
     });
@@ -201,7 +201,7 @@ app.get('/api/group/:groupId/meeting/:meetingId/participants', async (req, res) 
     const response = await fetch(`${VIDEOSDK_API_ENDPOINT}/v2/sessions/?roomId=${meetingId}`, {
       method: 'GET',
       headers: {
-        'Authorization': token,
+        'Authorization': `Bearer ${token}`,
       },
     });
 
