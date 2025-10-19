@@ -50,6 +50,15 @@ args = "npm start"
 task = "shell.exec"
 args = "node src/server/index.js"
 
+[[workflows.workflow]]
+name = "Run Backend Server"
+author = 47921276
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "node src/server/index.js"
+
 [[ports]]
 localPort = 3000
 externalPort = 80

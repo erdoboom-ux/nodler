@@ -223,4 +223,11 @@ app.get('/health', (req, res) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on http://0.0.0.0:${PORT}`);
   console.log(`VideoSDK configured: ${!!VIDEOSDK_API_KEY && !!VIDEOSDK_SECRET}`);
+  console.log(`API Endpoints available:`);
+  console.log(`  POST /api/group/:groupId/create-meeting`);
+  console.log(`  GET  /api/group/:groupId/validate-meeting/:meetingId`);
+  console.log(`  POST /api/group/:groupId/end-meeting/:meetingId`);
+  console.log(`  GET  /api/group/:groupId/meeting/:meetingId/participants`);
+  console.log(`  GET  /get-token`);
+  console.log(`  GET  /health`);
 });
