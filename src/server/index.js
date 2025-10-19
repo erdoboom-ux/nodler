@@ -59,23 +59,29 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
       { expiresIn: '24h', algorithm: 'HS256' }
     );
 
-    console.log(`[CREATE-MEETING] Token generated (first 50 chars): ${token.substring(0, 50)}...`);
-    console.log(`[CREATE-MEETING] Calling VideoSDK API...`);
+    console.log(`[CREATE-MEETING] Full token: ${token}`);
+    console.log(`[CREATE-MEETING] Token length: ${token.length}`);
+    console.log(`[CREATE-MEETING] Calling VideoSDK API at: ${VIDEOSDK_API_ENDPOINT}/v2/rooms`);
+
+    const requestHeaders = {
+      'Authorization': token,
+      'Content-Type': 'application/json',
+    };
+    console.log(`[CREATE-MEETING] Request headers:`, JSON.stringify(requestHeaders, null, 2));
 
     const response = await fetch(`${VIDEOSDK_API_ENDPOINT}/v2/rooms`, {
       method: 'POST',
-      headers: {
-        'Authorization': token,
-        'Content-Type': 'application/json',
-      },
+      headers: requestHeaders,
       body: JSON.stringify({}),
     });
 
     console.log(`[CREATE-MEETING] VideoSDK API response status: ${response.status}`);
-    console.log(`[CREATE-MEETING] VideoSDK API response headers:`, response.headers.raw());
+    console.log(`[CREATE-MEETING] VideoSDK API response statusText: ${response.statusText}`);
+    console.log(`[CREATE-MEETING] VideoSDK API response headers:`, JSON.stringify([...response.headers.entries()], null, 2));
 
     const responseText = await response.text();
     console.log(`[CREATE-MEETING] Raw response body:`, responseText);
+    console.log(`[CREATE-MEETING] Response body length:`, responseText.length);
 
     let data;
     try {
