@@ -63,13 +63,6 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
         'Authorization': token,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        customRoomId: `group-${groupId}-${Date.now()}`,
-        autoCloseConfig: {
-          type: 'session-ended',
-          duration: 300,
-        },
-      }),
     });
 
     const data = await response.json();
@@ -84,11 +77,12 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
         message: `${callType === 'audio' ? 'Voice' : 'Video'} call created successfully`,
       });
     } else {
-      res.status(400).json({ error: data.error || 'Failed to create meeting' });
+      console.error('VideoSDK API error:', data);
+      res.status(400).json({ error: data.error || 'Failed to create meeting', details: data });
     }
   } catch (error) {
-    console.error('Error creating meeting:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error('Error creating meeting:', error.message, error.stack);
+    res.status(500).json({ error: 'Internal server error', message: error.message });
   }
 });
 
