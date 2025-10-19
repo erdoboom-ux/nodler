@@ -20,11 +20,6 @@ app.get('/get-token', (req, res) => {
       return res.status(500).json({ error: 'VideoSDK credentials not configured' });
     }
 
-    const options = { 
-      expiresIn: '10m', 
-      algorithm: 'HS256' 
-    };
-
     const jwt = require('jsonwebtoken');
     const payload = {
       apikey: VIDEOSDK_API_KEY,
@@ -32,7 +27,11 @@ app.get('/get-token', (req, res) => {
       version: 2,
     };
 
-    const token = jwt.sign(payload, VIDEOSDK_SECRET, options);
+    const token = jwt.sign(payload, VIDEOSDK_SECRET, {
+      expiresIn: '24h',
+      algorithm: 'HS256'
+    });
+
     res.json({ token });
   } catch (error) {
     console.error('Error generating token:', error);
@@ -82,10 +81,26 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
       data = JSON.parse(responseText);
     } catch (e) {
       console.error(`[CREATE-MEETING] Failed to parse response as JSON:`, e);
-      return res.status(500).json({ error: 'Invalid API response', details: responseText });
+      console.error(`[CREATE-MEETING] Response was not valid JSON. Status: ${response.status}`);
+      return res.status(500).json({ 
+        error: 'Invalid API response', 
+        details: responseText,
+        status: response.status 
+      });
     }
 
     console.log(`[CREATE-MEETING] Parsed response data:`, JSON.stringify(data, null, 2));
+
+    // Check if the API returned an error
+    if (!response.ok) {
+      console.error(`[CREATE-MEETING] VideoSDK API returned error. Status: ${response.status}`);
+      console.error(`[CREATE-MEETING] Error details:`, data);
+      return res.status(response.status).json({ 
+        error: 'VideoSDK API error', 
+        details: data,
+        status: response.status
+      });
+    }
 
     if (data.roomId) {
       console.log(`[CREATE-MEETING] Meeting created successfully: ${data.roomId}`);
