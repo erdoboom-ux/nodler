@@ -86,9 +86,11 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
     let data;
     try {
       data = JSON.parse(responseText);
+      console.log(`[CREATE-MEETING] Parsed response data:`, JSON.stringify(data, null, 2));
     } catch (e) {
-      console.error(`[CREATE-MEETING] Failed to parse response as JSON:`, e);
+      console.error(`[CREATE-MEETING] Failed to parse response as JSON:`, e.message);
       console.error(`[CREATE-MEETING] Response was not valid JSON. Status: ${response.status}`);
+      console.error(`[CREATE-MEETING] Raw response text:`, responseText);
       return res.status(500).json({ 
         error: 'Invalid API response', 
         details: responseText,
@@ -96,16 +98,17 @@ app.post('/api/group/:groupId/create-meeting', async (req, res) => {
       });
     }
 
-    console.log(`[CREATE-MEETING] Parsed response data:`, JSON.stringify(data, null, 2));
-
     // Check if the API returned an error
     if (!response.ok) {
-      console.error(`[CREATE-MEETING] VideoSDK API returned error. Status: ${response.status}`);
-      console.error(`[CREATE-MEETING] Error details:`, data);
+      console.error(`[CREATE-MEETING] ❌ VideoSDK API returned error. Status: ${response.status}`);
+      console.error(`[CREATE-MEETING] ❌ Error details:`, JSON.stringify(data, null, 2));
+      console.error(`[CREATE-MEETING] ❌ Request was: POST ${VIDEOSDK_API_ENDPOINT}/v2/rooms`);
+      console.error(`[CREATE-MEETING] ❌ Token used (first 50 chars): ${token.substring(0, 50)}...`);
       return res.status(response.status).json({ 
         error: 'VideoSDK API error', 
         details: data,
-        status: response.status
+        status: response.status,
+        videosdk_error: data
       });
     }
 
