@@ -114,18 +114,3 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`Backend server running on port ${PORT}`);
   console.log(`Test endpoints at http://0.0.0.0:${PORT}/api/health`);
 });
-# Test health check
-curl http://localhost:3000/api/health
-
-# Get token
-curl http://localhost:3000/api/get-token
-
-# Create meeting (replace YOUR_TOKEN with actual token from previous call)
-curl -X POST http://localhost:3000/api/create-meeting \
-  -H "Content-Type: application/json" \
-  -d '{"token":"YOUR_TOKEN"}'
-
-# Validate meeting (replace YOUR_TOKEN and YOUR_MEETING_ID)
-curl -X POST http://localhost:3000/api/validate-meeting \
-  -H "Content-Type: application/json" \
-  -d '{"roomId":"YOUR_MEETING_ID","token":"YOUR_TOKEN"}'
