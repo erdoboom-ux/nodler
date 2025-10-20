@@ -6,6 +6,7 @@ const fetch = require('node-fetch');
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(express.static('public'));
 
 const API_BASE_URL = "https://api.videosdk.live";
 const VIDEOSDK_TOKEN = process.env.VIDEOSDK_TOKEN || process.env.REACT_APP_VIDEOSDK_TOKEN;
@@ -100,6 +101,64 @@ app.post('/api/validate-meeting', async (req, res) => {
       res.json({ meetingId: null, err: data.error });
     }
   } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Join meeting endpoint - returns URL for WebView
+app.post('/api/meetings/join', async (req, res) => {
+  try {
+    const { groupId, participantName, callType } = req.body;
+
+    if (!groupId || !participantName) {
+      return res.status(400).json({ error: "groupId and participantName are required" });
+    }
+
+    // Get or create token
+    let token = VIDEOSDK_TOKEN;
+    if (!token && API_AUTH_URL) {
+      const response = await fetch(`${API_AUTH_URL}/get-token`, {
+        method: "GET",
+      });
+      const data = await response.json();
+      token = data.token;
+    }
+
+    if (!token) {
+      return res.status(400).json({ error: "No token available" });
+    }
+
+    // Create a new meeting
+    const createUrl = `${API_BASE_URL}/v2/rooms`;
+    const createOptions = {
+      method: "POST",
+      headers: { 
+        Authorization: token, 
+        "Content-Type": "application/json" 
+      },
+    };
+
+    const createResponse = await fetch(createUrl, createOptions);
+    const createData = await createResponse.json();
+
+    if (!createData.roomId) {
+      return res.status(500).json({ error: "Failed to create meeting" });
+    }
+
+    // Generate URL for WebView
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const videoCallUrl = `${baseUrl}/video-call.html?meetingId=${createData.roomId}&token=${encodeURIComponent(token)}&name=${encodeURIComponent(participantName)}`;
+
+    res.json({
+      success: true,
+      meetingId: createData.roomId,
+      url: videoCallUrl,
+      groupId,
+      callType: callType || 'video'
+    });
+
+  } catch (error) {
+    console.error('Error in /api/meetings/join:', error);
     res.status(500).json({ error: error.message });
   }
 });

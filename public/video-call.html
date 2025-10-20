@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Call</title>
+    <script src="https://sdk.videosdk.live/js-sdk/0.0.89/videosdk.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            overflow: hidden;
+        }
+        #app {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        #video-grid {
+            flex: 1;
+            display: grid;
+            gap: 8px;
+            padding: 8px;
+            overflow-y: auto;
+        }
+        .participant-tile {
+            position: relative;
+            background: #2a2a2a;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .participant-tile video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .participant-info {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .controls {
+            background: #2a2a2a;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+        .control-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+        .control-btn.mic {
+            background: #4a4a4a;
+            color: white;
+        }
+        .control-btn.mic.muted {
+            background: #ff4444;
+        }
+        .control-btn.camera {
+            background: #4a4a4a;
+            color: white;
+        }
+        .control-btn.camera.off {
+            background: #ff4444;
+        }
+        .control-btn.leave {
+            background: #ff4444;
+            color: white;
+        }
+        #loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-size: 18px;
+        }
+        .error {
+            color: #ff4444;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">Connecting to meeting...</div>
+    <div id="app" style="display: none;">
+        <div id="video-grid"></div>
+        <div class="controls">
+            <button id="micBtn" class="control-btn mic">🎤 Mic On</button>
+            <button id="cameraBtn" class="control-btn camera">📹 Camera On</button>
+            <button id="leaveBtn" class="control-btn leave">📞 Leave</button>
+        </div>
+    </div>
+
+    <script>
+        // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const meetingId = urlParams.get('meetingId');
+        const token = urlParams.get('token');
+        const participantName = urlParams.get('name') || 'Guest';
+
+        let meeting;
+        let micEnabled = true;
+        let cameraEnabled = true;
+
+        // Initialize meeting
+        async function initMeeting() {
+            if (!meetingId || !token) {
+                document.getElementById('loading').innerHTML = 
+                    '<div class="error">Missing meeting ID or token</div>';
+                return;
+            }
+
+            try {
+                // Initialize VideoSDK
+                VideoSDK.config(token);
+
+                // Create meeting instance
+                meeting = VideoSDK.initMeeting({
+                    meetingId: meetingId,
+                    name: participantName,
+                    micEnabled: micEnabled,
+                    webcamEnabled: cameraEnabled,
+                    maxResolution: 'hd',
+                });
+
+                // Event listeners
+                meeting.on('meeting-joined', handleMeetingJoined);
+                meeting.on('meeting-left', handleMeetingLeft);
+                meeting.on('participant-joined', handleParticipantJoined);
+                meeting.on('participant-left', handleParticipantLeft);
+
+                // Join meeting
+                meeting.join();
+
+            } catch (error) {
+                console.error('Error initializing meeting:', error);
+                document.getElementById('loading').innerHTML = 
+                    `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function handleMeetingJoined() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('app').style.display = 'flex';
+
+            // Add local participant
+            const localParticipant = meeting.localParticipant;
+            addParticipant(localParticipant, true);
+
+            // Add existing participants
+            for (const [participantId, participant] of meeting.participants) {
+                addParticipant(participant, false);
+            }
+
+            updateGridLayout();
+        }
+
+        function handleMeetingLeft() {
+            // Notify parent window (React Native WebView)
+            if (window.ReactNativeWebView) {
+                window.ReactNativeWebView.postMessage(JSON.stringify({
+                    type: 'MEETING_LEFT'
+                }));
+            }
+            document.getElementById('app').innerHTML = 
+                '<div style="display: flex; align-items: center; justify-content: center; height: 100vh;">You left the meeting</div>';
+        }
+
+        function handleParticipantJoined(participant) {
+            addParticipant(participant, false);
+            updateGridLayout();
+        }
+
+        function handleParticipantLeft(participant) {
+            const tile = document.getElementById(`participant-${participant.id}`);
+            if (tile) {
+                tile.remove();
+                updateGridLayout();
+            }
+        }
+
+        function addParticipant(participant, isLocal) {
+            const videoGrid = document.getElementById('video-grid');
+            const tile = document.createElement('div');
+            tile.id = `participant-${participant.id}`;
+            tile.className = 'participant-tile';
+
+            const videoElement = document.createElement('video');
+            videoElement.autoplay = true;
+            videoElement.playsInline = true;
+            if (isLocal) {
+                videoElement.muted = true;
+                videoElement.style.transform = 'scaleX(-1)'; // Mirror local video
+            }
+
+            const info = document.createElement('div');
+            info.className = 'participant-info';
+            info.textContent = isLocal ? `${participant.displayName} (You)` : participant.displayName;
+
+            tile.appendChild(videoElement);
+            tile.appendChild(info);
+            videoGrid.appendChild(tile);
+
+            // Handle video stream
+            participant.on('stream-enabled', (stream) => {
+                if (stream.kind === 'video') {
+                    const mediaStream = new MediaStream();
+                    mediaStream.addTrack(stream.track);
+                    videoElement.srcObject = mediaStream;
+                    videoElement.play().catch(e => console.error('Error playing video:', e));
+                }
+            });
+
+            participant.on('stream-disabled', (stream) => {
+                if (stream.kind === 'video') {
+                    videoElement.srcObject = null;
+                }
+            });
+
+            // Enable streams if available
+            if (participant.streams) {
+                for (const [kind, stream] of participant.streams) {
+                    if (kind === 'video' && stream.track) {
+                        const mediaStream = new MediaStream();
+                        mediaStream.addTrack(stream.track);
+                        videoElement.srcObject = mediaStream;
+                        videoElement.play().catch(e => console.error('Error playing video:', e));
+                    }
+                }
+            }
+        }
+
+        function updateGridLayout() {
+            const videoGrid = document.getElementById('video-grid');
+            const participantCount = videoGrid.children.length;
+
+            if (participantCount === 1) {
+                videoGrid.style.gridTemplateColumns = '1fr';
+            } else if (participantCount === 2) {
+                videoGrid.style.gridTemplateColumns = '1fr 1fr';
+            } else if (participantCount <= 4) {
+                videoGrid.style.gridTemplateColumns = '1fr 1fr';
+            } else {
+                videoGrid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+            }
+        }
+
+        // Control buttons
+        document.getElementById('micBtn').addEventListener('click', () => {
+            if (micEnabled) {
+                meeting.muteMic();
+                micEnabled = false;
+                document.getElementById('micBtn').classList.add('muted');
+                document.getElementById('micBtn').textContent = '🎤 Mic Off';
+            } else {
+                meeting.unmuteMic();
+                micEnabled = true;
+                document.getElementById('micBtn').classList.remove('muted');
+                document.getElementById('micBtn').textContent = '🎤 Mic On';
+            }
+        });
+
+        document.getElementById('cameraBtn').addEventListener('click', () => {
+            if (cameraEnabled) {
+                meeting.disableWebcam();
+                cameraEnabled = false;
+                document.getElementById('cameraBtn').classList.add('off');
+                document.getElementById('cameraBtn').textContent = '📹 Camera Off';
+            } else {
+                meeting.enableWebcam();
+                cameraEnabled = true;
+                document.getElementById('cameraBtn').classList.remove('off');
+                document.getElementById('cameraBtn').textContent = '📹 Camera On';
+            }
+        });
+
+        document.getElementById('leaveBtn').addEventListener('click', () => {
+            meeting.leave();
+        });
+
+        // Start the meeting
+        initMeeting();
+    </script>
+</body>
+</html>
