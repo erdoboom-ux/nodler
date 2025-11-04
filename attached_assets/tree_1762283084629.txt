@@ -1,0 +1,551 @@
+.
+|____.expo
+| |____devices.json
+| |____README.md
+| |____types
+| | |____router.d.ts
+|____.firebaserc
+|____.git
+|____.gitignore
+|____app
+| |____(auth)
+| | |____forgot-password.tsx
+| | |____login.tsx
+| | |____signup.tsx
+| | |_____layout.tsx
+| |____(tabs)
+| | |____calls.tsx
+| | |____index.tsx
+| | |____status.tsx
+| | |_____layout.tsx
+| |____chat
+| | |____[chatId].tsx
+| |____group
+| | |____call
+| | | |____[groupId].tsx
+| | |____info
+| | | |____[groupId].tsx
+| | |____[groupId].tsx
+| |_____layout.tsx
+|____app.json
+|____assets
+| |____fonts
+| | |____SpaceMono-Regular.ttf
+| |____images
+| | |____adaptive-icon.png
+| | |____favicon.png
+| | |____icon.png
+| | |____partial-react-logo.png
+| | |____react-logo.png
+| | |____react-logo@2x.png
+| | |____react-logo@3x.png
+| | |____snake.png
+| | |____snake_anim.mp4
+| | |____splash-icon.png
+|____components
+| |____AIBotChat.tsx
+| |____AIBotFloatingButton.tsx
+| |____AIBotModal.tsx
+| |____anonymous-chat
+| | |____AnonymousChatFloatingButton.tsx
+| | |____AnonymousChatModal.tsx
+| | |____AnonymousChatScreen.tsx
+| |____CallManager.tsx
+| |____CallScreen.tsx
+| |____chat
+| | |____FileAttachment.tsx
+| |____ChatInput.tsx
+| |____ChatListItem.tsx
+| |____code-editor
+| | |____CodeEditor.tsx
+| | |____CodeEditorFloatingButton.tsx
+| | |____CodeEditorModal.tsx
+| | |____CodeEditorScreen.tsx
+| | |____CodeFileCard.tsx
+| |____Collapsible.tsx
+| |____CreateGroupButton.tsx
+| |____CreateGroupModal.tsx
+| |____CreateGroupScreen.tsx
+| |____DecryptedChatListItem.tsx
+| |____ExternalLink.tsx
+| |____feed
+| | |____CommentModal.tsx
+| | |____FeedCard.tsx
+| | |____FeedEditor.tsx
+| | |____FeedFloatingButton.tsx
+| | |____FeedModal.tsx
+| | |____FeedScreen.tsx
+| |____group
+| | |____GroupCallButton.tsx
+| | |____GroupCallScreen.tsx
+| | |____GroupChatInput.tsx
+| | |____GroupChatListItem.tsx
+| | |____GroupMessageBubble.tsx
+| |____HapticTab.tsx
+| |____HelloWave.tsx
+| |____IncomingCallModal.tsx
+| |____LoadingScreen.tsx
+| |____MessageBubble.tsx
+| |____MessageStatusTicks.tsx
+| |____notes
+| | |____NoteCard.tsx
+| | |____NoteEditor.tsx
+| | |____NotesFloatingButton.tsx
+| | |____NotesModal.tsx
+| | |____NotesScreen.tsx
+| |____ParallaxScrollView.tsx
+| |____photo-editor
+| | |____PhotoEditorFloatingButton.tsx
+| | |____PhotoEditorModal.tsx
+| | |____PhotoEditorScreen.tsx
+| |____SearchModal.tsx
+| |____settings
+| | |____ProfileEditor.tsx
+| | |____SettingsDropdown.tsx
+| | |____SettingsModal.tsx
+| | |____ThemeSelector.tsx
+| |____status
+| | |____PrivacySelector.tsx
+| | |____PublicStatusCard.tsx
+| | |____PublicStatusScreen.tsx
+| | |____StatusCard.tsx
+| | |____StatusEditor.tsx
+| | |____StatusFloatingButton.tsx
+| | |____StatusModal.tsx
+| | |____StatusScreen.tsx
+| |____ui
+| | |____IconSymbol.ios.tsx
+| | |____IconSymbol.tsx
+| | |____TabBarBackground.ios.tsx
+| | |____TabBarBackground.tsx
+|____components_list.txt
+|____config
+| |____supabaseConfig.ts
+|____constants
+| |____AppConfig.ts
+| |____Colors.ts
+|____context
+| |____AuthContext.tsx
+|____eas.json
+|____eslint.config.js
+|____expo-env.d.ts
+|____f.txt
+|____firebase.json
+|____firebaseConfig.ts
+|____functions
+|____gemini.md
+|____gemini_tree
+| |____.expo
+| | |____devices.json
+| | |____README.md
+| | |____types
+| | | |____router.d.ts
+| |____.firebaserc
+| |____.git
+| |____.gitignore
+| |____.vscode
+| | |____settings.json
+| |____app
+| | |____(auth)
+| | | |____forgot-password.tsx
+| | | |____login.tsx
+| | | |____signup.tsx
+| | | |_____layout.tsx
+| | |____(tabs)
+| | | |____calls.tsx
+| | | |____index.tsx
+| | | |____status.tsx
+| | | |_____layout.tsx
+| | |____chat
+| | | |____[chatId].tsx
+| | |____group
+| | | |____call
+| | | | |____[groupId].tsx
+| | | |____info
+| | | | |____[groupId].tsx
+| | | |____[groupId].tsx
+| | |_____layout.tsx
+| |____app.json
+| |____assets
+| | |____fonts
+| | | |____SpaceMono-Regular.ttf
+| | |____images
+| | | |____adaptive-icon.png
+| | | |____favicon.png
+| | | |____icon.png
+| | | |____partial-react-logo.png
+| | | |____react-logo.png
+| | | |____react-logo@2x.png
+| | | |____react-logo@3x.png
+| | | |____snake.png
+| | | |____snake_anim.mp4
+| | | |____splash-icon.png
+| |____components
+| | |____AIBotChat.tsx
+| | |____AIBotFloatingButton.tsx
+| | |____AIBotModal.tsx
+| | |____anonymous-chat
+| | | |____AnonymousChatFloatingButton.tsx
+| | | |____AnonymousChatModal.tsx
+| | | |____AnonymousChatScreen.tsx
+| | |____CallManager.tsx
+| | |____CallScreen.tsx
+| | |____chat
+| | | |____FileAttachment.tsx
+| | |____ChatInput.tsx
+| | |____ChatListItem.tsx
+| | |____code-editor
+| | | |____CodeEditor.tsx
+| | | |____CodeEditorFloatingButton.tsx
+| | | |____CodeEditorModal.tsx
+| | | |____CodeEditorScreen.tsx
+| | | |____CodeFileCard.tsx
+| | |____Collapsible.tsx
+| | |____CreateGroupButton.tsx
+| | |____CreateGroupModal.tsx
+| | |____CreateGroupScreen.tsx
+| | |____DecryptedChatListItem.tsx
+| | |____ExternalLink.tsx
+| | |____feed
+| | | |____CommentModal.tsx
+| | | |____FeedCard.tsx
+| | | |____FeedEditor.tsx
+| | | |____FeedFloatingButton.tsx
+| | | |____FeedModal.tsx
+| | | |____FeedScreen.tsx
+| | |____group
+| | | |____GroupCallButton.tsx
+| | | |____GroupChatInput.tsx
+| | | |____GroupChatListItem.tsx
+| | | |____GroupMessageBubble.tsx
+| | |____HapticTab.tsx
+| | |____HelloWave.tsx
+| | |____IncomingCallModal.tsx
+| | |____LoadingScreen.tsx
+| | |____MessageBubble.tsx
+| | |____MessageStatusTicks.tsx
+| | |____notes
+| | | |____NoteCard.tsx
+| | | |____NoteEditor.tsx
+| | | |____NotesFloatingButton.tsx
+| | | |____NotesModal.tsx
+| | | |____NotesScreen.tsx
+| | |____ParallaxScrollView.tsx
+| | |____photo-editor
+| | | |____PhotoEditorFloatingButton.tsx
+| | | |____PhotoEditorModal.tsx
+| | | |____PhotoEditorScreen.tsx
+| | |____SearchModal.tsx
+| | |____settings
+| | | |____ProfileEditor.tsx
+| | | |____SettingsDropdown.tsx
+| | | |____SettingsModal.tsx
+| | | |____ThemeSelector.tsx
+| | |____status
+| | | |____PrivacySelector.tsx
+| | | |____PublicStatusCard.tsx
+| | | |____PublicStatusScreen.tsx
+| | | |____StatusCard.tsx
+| | | |____StatusEditor.tsx
+| | | |____StatusFloatingButton.tsx
+| | | |____StatusModal.tsx
+| | | |____StatusScreen.tsx
+| | |____ui
+| | | |____IconSymbol.ios.tsx
+| | | |____IconSymbol.tsx
+| | | |____TabBarBackground.ios.tsx
+| | | |____TabBarBackground.tsx
+| |____components_list.txt
+| |____config
+| | |____supabaseConfig.ts
+| |____constants
+| | |____AppConfig.ts
+| | |____Colors.ts
+| |____context
+| | |____AuthContext.tsx
+| |____eas.json
+| |____eslint.config.js
+| |____expo-env.d.ts
+| |____firebase.json
+| |____firebaseConfig.ts
+| |____gemini.md
+| |____gemini_tree
+| | |____.expo
+| | | |____devices.json
+| | | |____README.md
+| | | |____types
+| | | | |____router.d.ts
+| | |____.firebaserc
+| | |____.git
+| | |____.gitignore
+| | |____.vscode
+| | | |____settings.json
+| | |____app
+| | | |____(auth)
+| | | | |____forgot-password.tsx
+| | | | |____login.tsx
+| | | | |____signup.tsx
+| | | | |_____layout.tsx
+| | | |____(tabs)
+| | | | |____calls.tsx
+| | | | |____index.tsx
+| | | | |____status.tsx
+| | | | |_____layout.tsx
+| | | |____chat
+| | | | |____[chatId].tsx
+| | | |____group
+| | | | |____call
+| | | | | |____[groupId].tsx
+| | | | |____info
+| | | | | |____[groupId].tsx
+| | | | |____[groupId].tsx
+| | | |_____layout.tsx
+| | |____app.json
+| | |____assets
+| | | |____fonts
+| | | | |____SpaceMono-Regular.ttf
+| | | |____images
+| | | | |____adaptive-icon.png
+| | | | |____favicon.png
+| | | | |____icon.png
+| | | | |____partial-react-logo.png
+| | | | |____react-logo.png
+| | | | |____react-logo@2x.png
+| | | | |____react-logo@3x.png
+| | | | |____snake.png
+| | | | |____snake_anim.mp4
+| | | | |____splash-icon.png
+| | |____components
+| | | |____AIBotChat.tsx
+| | | |____AIBotFloatingButton.tsx
+| | | |____AIBotModal.tsx
+| | | |____anonymous-chat
+| | | | |____AnonymousChatFloatingButton.tsx
+| | | | |____AnonymousChatModal.tsx
+| | | | |____AnonymousChatScreen.tsx
+| | | |____CallManager.tsx
+| | | |____CallScreen.tsx
+| | | |____chat
+| | | | |____FileAttachment.tsx
+| | | |____ChatInput.tsx
+| | | |____ChatListItem.tsx
+| | | |____code-editor
+| | | | |____CodeEditor.tsx
+| | | | |____CodeEditorFloatingButton.tsx
+| | | | |____CodeEditorModal.tsx
+| | | | |____CodeEditorScreen.tsx
+| | | | |____CodeFileCard.tsx
+| | | |____Collapsible.tsx
+| | | |____CreateGroupButton.tsx
+| | | |____CreateGroupModal.tsx
+| | | |____CreateGroupScreen.tsx
+| | | |____DecryptedChatListItem.tsx
+| | | |____ExternalLink.tsx
+| | | |____feed
+| | | | |____CommentModal.tsx
+| | | | |____FeedCard.tsx
+| | | | |____FeedEditor.tsx
+| | | | |____FeedFloatingButton.tsx
+| | | | |____FeedModal.tsx
+| | | | |____FeedScreen.tsx
+| | | |____group
+| | | | |____GroupCallButton.tsx
+| | | | |____GroupChatInput.tsx
+| | | | |____GroupChatListItem.tsx
+| | | | |____GroupMessageBubble.tsx
+| | | |____HapticTab.tsx
+| | | |____HelloWave.tsx
+| | | |____IncomingCallModal.tsx
+| | | |____LoadingScreen.tsx
+| | | |____MessageBubble.tsx
+| | | |____MessageStatusTicks.tsx
+| | | |____notes
+| | | | |____NoteCard.tsx
+| | | | |____NoteEditor.tsx
+| | | | |____NotesFloatingButton.tsx
+| | | | |____NotesModal.tsx
+| | | | |____NotesScreen.tsx
+| | | |____ParallaxScrollView.tsx
+| | | |____photo-editor
+| | | | |____PhotoEditorFloatingButton.tsx
+| | | | |____PhotoEditorModal.tsx
+| | | | |____PhotoEditorScreen.tsx
+| | | |____SearchModal.tsx
+| | | |____settings
+| | | | |____ProfileEditor.tsx
+| | | | |____SettingsDropdown.tsx
+| | | | |____SettingsModal.tsx
+| | | | |____ThemeSelector.tsx
+| | | |____status
+| | | | |____PrivacySelector.tsx
+| | | | |____PublicStatusCard.tsx
+| | | | |____PublicStatusScreen.tsx
+| | | | |____StatusCard.tsx
+| | | | |____StatusEditor.tsx
+| | | | |____StatusFloatingButton.tsx
+| | | | |____StatusModal.tsx
+| | | | |____StatusScreen.tsx
+| | | |____ui
+| | | | |____IconSymbol.ios.tsx
+| | | | |____IconSymbol.tsx
+| | | | |____TabBarBackground.ios.tsx
+| | | | |____TabBarBackground.tsx
+| | |____components_list.txt
+| | |____config
+| | | |____supabaseConfig.ts
+| | |____constants
+| | | |____AppConfig.ts
+| | | |____Colors.ts
+| | |____context
+| | | |____AuthContext.tsx
+| | |____eas.json
+| | |____eslint.config.js
+| | |____expo-env.d.ts
+| | |____firebase.json
+| | |____firebaseConfig.ts
+| | |____gemini.md
+| | |____google-services.json
+| | |____metro.config.js
+| | |____package-lock.json
+| | |____package.json
+| | |____README.md
+| | |____tree.txt
+| | |____tsconfig.json
+| |____google-services.json
+| |____hooks
+| | |____chat
+| | | |____useFileSharing.ts
+| | |____useAIBot.ts
+| | |____useAnonymousChat.ts
+| | |____useCodeEditor.ts
+| | |____useColorScheme.ts
+| | |____useColorScheme.web.ts
+| | |____useCreateGroup.ts
+| | |____useFeed.ts
+| | |____useGroupManagement.ts
+| | |____useNotes.ts
+| | |____usePhotoEditor.ts
+| | |____useSettings.ts
+| | |____useStatus.ts
+| | |____useTheme.ts
+| | |____useThemeColor.ts
+| | |____useUserProfile.ts
+| |____metro.config.js
+| |____package-lock.json
+| |____package.json
+| |____README.md
+| |____scripts
+| | |____reset-project.js
+| |____services
+| | |____AIBotService.ts
+| | |____anonymous-chat
+| | | |____AnonymousChatService.ts
+| | |____chat
+| | | |____FileService.ts
+| | |____code-editor
+| | | |____CodeEditor.ts
+| | | |____CodeEditorService.ts
+| | |____feed
+| | | |____FeedPost.ts
+| | | |____FeedService.ts
+| | |____notes
+| | | |____Note.ts
+| | | |____NotesService.ts
+| | |____photo-editor
+| | | |____PhotoEditorService.ts
+| | |____settings
+| | | |____SettingsService.ts
+| | | |____ThemeService.ts
+| | |____status
+| | | |____Status.ts
+| | | |____StatusService.ts
+| |____src
+| | |____components
+| | | |____AIBotChat.tsx
+| | | |____AIBotFloatingButton.tsx
+| | | |____AIBotModal.tsx
+| | |____hooks
+| | | |____useAIBot.ts
+| | |____services
+| | | |____AIBotService.ts
+| |____store
+| | |____authStore.ts
+| | |____chatSearchStore.ts
+| | |____chatStore.ts
+| | |____searchStore.ts
+| |____tree.txt
+| |____tsconfig.json
+| |____types
+| | |____index.ts
+|____google-services.json
+|____hooks
+| |____chat
+| | |____useFileSharing.ts
+| |____useAIBot.ts
+| |____useAnonymousChat.ts
+| |____useCodeEditor.ts
+| |____useColorScheme.ts
+| |____useColorScheme.web.ts
+| |____useCreateGroup.ts
+| |____useFeed.ts
+| |____useGroupCall.ts
+| |____useGroupManagement.ts
+| |____useNotes.ts
+| |____usePhotoEditor.ts
+| |____useSettings.ts
+| |____useStatus.ts
+| |____useTheme.ts
+| |____useThemeColor.ts
+| |____useUserProfile.ts
+|____metro.config.js
+|____node_modules
+|____package-lock.json
+|____package.json
+|____README.md
+|____scripts
+| |____reset-project.js
+|____services
+| |____AIBotService.ts
+| |____anonymous-chat
+| | |____AnonymousChatService.ts
+| |____chat
+| | |____FileService.ts
+| |____code-editor
+| | |____CodeEditor.ts
+| | |____CodeEditorService.ts
+| |____feed
+| | |____FeedPost.ts
+| | |____FeedService.ts
+| |____group
+| | |____GroupCallService.ts
+| |____notes
+| | |____Note.ts
+| | |____NotesService.ts
+| |____photo-editor
+| | |____PhotoEditorService.ts
+| |____settings
+| | |____SettingsService.ts
+| | |____ThemeService.ts
+| |____status
+| | |____Status.ts
+| | |____StatusService.ts
+|____src
+| |____components
+| | |____AIBotChat.tsx
+| | |____AIBotFloatingButton.tsx
+| | |____AIBotModal.tsx
+| |____hooks
+| | |____useAIBot.ts
+| |____services
+| | |____AIBotService.ts
+|____store
+| |____authStore.ts
+| |____chatSearchStore.ts
+| |____chatStore.ts
+| |____searchStore.ts
+|____temp_tree.txt
+|____tree.md
+|____tree.txt
+|____tsconfig.json
+|____types
+| |____index.ts
