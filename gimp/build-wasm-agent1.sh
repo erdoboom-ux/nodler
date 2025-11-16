@@ -6,42 +6,39 @@
 # Ensure we're in the gimp directory
 cd "$(dirname "$0")"
 
-# Use emsdk-npm which is already installed
-EMSDK_DIR="$(pwd)/../node_modules/emsdk-npm"
+# Use the emsdk directory that's already in the project
+EMSDK_DIR="$(pwd)/../emsdk"
 
 if [ ! -d "$EMSDK_DIR" ]; then
-    echo "Error: emsdk-npm not found. Installing..."
-    cd ..
-    npm install emsdk-npm
-    cd gimp
+    echo "Error: emsdk directory not found at $EMSDK_DIR"
+    exit 1
 fi
 
-# Set up Emscripten environment
-export EMSDK="$EMSDK_DIR"
-export EM_CONFIG="$HOME/.emscripten"
+# Set up Emscripten environment by sourcing emsdk_env.sh
+echo "Setting up Emscripten environment..."
+cd "$EMSDK_DIR"
 
-# Use the emcc from emsdk-npm
-EMCC="$EMSDK_DIR/bin/emcc"
-
-# Check if emcc exists
-if [ ! -f "$EMCC" ]; then
-    echo "Error: emcc not found at $EMCC"
+# Install and activate latest emsdk if not already done
+if [ ! -f ".emsdk_version" ]; then
     echo "Installing Emscripten SDK..."
-    
-    # Install emsdk if not present
-    cd "$EMSDK_DIR"
-    if [ -f "./emsdk" ]; then
-        ./emsdk install latest
-        ./emsdk activate latest
-    fi
-    cd -
+    ./emsdk install latest
+    ./emsdk activate latest
+    touch .emsdk_version
 fi
 
-# Try to use emcc from PATH if the npm version doesn't work
+# Source the environment
+source ./emsdk_env.sh
+
+cd -
+
+# Verify emcc is available
 if ! command -v emcc &> /dev/null; then
-    echo "Warning: emcc not found in PATH, trying npm version..."
-    EMCC="$EMSDK_DIR/bin/emcc"
+    echo "Error: emcc command not found. Please install Emscripten SDK manually."
+    echo "Run: cd ../emsdk && ./emsdk install latest && ./emsdk activate latest"
+    exit 1
 fi
+
+echo "Using emcc at: $(which emcc)"
 
 EMCC_FLAGS="-O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
             -s EXPORTED_FUNCTIONS='[\"_malloc\", \"_free\", \
@@ -64,13 +61,11 @@ mkdir -p ../dist/wasm
 
 # Compile to WebAssembly
 echo "Compiling Agent 1: Core Image Processing module..."
+emcc $SOURCES $INCLUDES $EMCC_FLAGS -o ../dist/wasm/core-image.js
 
-# Use emcc command
-if command -v emcc &> /dev/null; then
-    emcc $SOURCES $INCLUDES $EMCC_FLAGS -o ../dist/wasm/core-image.js
+if [ $? -eq 0 ]; then
+    echo "✓ Build complete! Output: ../dist/wasm/core-image.js and core-image.wasm"
 else
-    echo "Error: emcc command not found. Please install Emscripten SDK manually."
+    echo "✗ Build failed!"
     exit 1
 fi
-
-echo "Build complete! Output: ../dist/wasm/core-image.js and core-image.wasm"
