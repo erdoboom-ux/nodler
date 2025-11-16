@@ -2,6 +2,9 @@
 #!/bin/bash
 # Build script for Agent 3: Color Operations & Transformations
 
+# Source Emscripten environment
+source ../emsdk/emsdk_env.sh
+
 EMCC_FLAGS="-O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
             -s EXPORTED_FUNCTIONS='[\"_malloc\", \"_free\", \
             \"_adjust_color_balance\", \"_adjust_hue_saturation\", \

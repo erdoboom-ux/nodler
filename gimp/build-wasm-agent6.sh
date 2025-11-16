@@ -2,6 +2,9 @@
 #!/bin/bash
 # Build script for Agent 6: Paint Tools & Brushes
 
+# Source Emscripten environment
+source ../emsdk/emsdk_env.sh
+
 EMCC_FLAGS="-O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
             -s EXPORTED_FUNCTIONS='[\"_malloc\", \"_free\", \
             \"_apply_brush_stroke\", \"_erase_brush\", \

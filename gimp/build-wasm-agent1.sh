@@ -3,6 +3,9 @@
 # Build script for Agent 1: Core Image Processing & GEGL Backend
 # Compiles C/C++ to WebAssembly using Emscripten
 
+# Source Emscripten environment
+source ../emsdk/emsdk_env.sh
+
 EMCC_FLAGS="-O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
             -s EXPORTED_FUNCTIONS='[\"_malloc\", \"_free\", \
             \"_create_image\", \"_resize_image\", \"_crop_image\", \
