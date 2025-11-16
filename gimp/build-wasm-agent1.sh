@@ -3,14 +3,37 @@
 # Build script for Agent 1: Core Image Processing & GEGL Backend
 # Compiles C/C++ to WebAssembly using Emscripten
 
+# Ensure we're in the project root
+cd "$(dirname "$0")/.."
+
+# Install emsdk-npm if not already installed
+if [ ! -d "node_modules/emsdk-npm" ]; then
+    echo "Installing emsdk-npm..."
+    npm install emsdk-npm
+fi
+
 # Use the installed emsdk-npm package
-export EMSDK=$(npm root)/emsdk-npm
+export EMSDK="$(pwd)/node_modules/emsdk-npm"
 export PATH="$EMSDK:$PATH"
+
+# Activate emsdk
+if [ -f "$EMSDK/emsdk" ]; then
+    echo "Activating Emscripten SDK..."
+    cd "$EMSDK"
+    ./emsdk install latest
+    ./emsdk activate latest
+    source ./emsdk_env.sh
+    cd -
+fi
 
 # Verify emcc is available
 if ! command -v emcc &> /dev/null; then
-    echo "Error: emcc not found. Please ensure emsdk-npm is properly installed."
-    exit 1
+    echo "Error: emcc not found. Installing Emscripten via emsdk..."
+    cd "$EMSDK"
+    ./emsdk install latest
+    ./emsdk activate latest
+    source ./emsdk_env.sh
+    cd -
 fi
 
 EMCC_FLAGS="-O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
