@@ -2,17 +2,15 @@
 # Build script for Agent 3: Color Operations & Adjustment
 # Compiles C/C++ to WebAssembly using Emscripten
 
-# Install and activate Emscripten if not already done
-if [ ! -f "../emsdk/upstream/emscripten/emcc" ]; then
-    echo "Installing Emscripten SDK..."
-    cd ../emsdk
-    python3 emsdk.py install latest
-    python3 emsdk.py activate latest
-    cd ../gimp
-fi
+# Use the installed emsdk-npm package
+export EMSDK=$(npm root)/emsdk-npm
+export PATH="$EMSDK:$PATH"
 
-# Source Emscripten environment
-source ../emsdk/emsdk_env.sh
+# Verify emcc is available
+if ! command -v emcc &> /dev/null; then
+    echo "Error: emcc not found. Please ensure emsdk-npm is properly installed."
+    exit 1
+fi
 
 EMCC_FLAGS="-O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
             -s EXPORTED_FUNCTIONS='[\"_malloc\", \"_free\", \
