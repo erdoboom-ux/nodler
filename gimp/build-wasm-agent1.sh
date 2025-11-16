@@ -3,37 +3,44 @@
 # Build script for Agent 1: Core Image Processing & GEGL Backend
 # Compiles C/C++ to WebAssembly using Emscripten
 
-# Ensure we're in the project root
-cd "$(dirname "$0")/.."
+# Ensure we're in the gimp directory
+cd "$(dirname "$0")"
 
-# Install emsdk-npm if not already installed
-if [ ! -d "node_modules/emsdk-npm" ]; then
-    echo "Installing emsdk-npm..."
+# Use emsdk-npm which is already installed
+EMSDK_DIR="$(pwd)/../node_modules/emsdk-npm"
+
+if [ ! -d "$EMSDK_DIR" ]; then
+    echo "Error: emsdk-npm not found. Installing..."
+    cd ..
     npm install emsdk-npm
+    cd gimp
 fi
 
-# Use the installed emsdk-npm package
-export EMSDK="$(pwd)/node_modules/emsdk-npm"
-export PATH="$EMSDK:$PATH"
+# Set up Emscripten environment
+export EMSDK="$EMSDK_DIR"
+export EM_CONFIG="$HOME/.emscripten"
 
-# Activate emsdk
-if [ -f "$EMSDK/emsdk" ]; then
-    echo "Activating Emscripten SDK..."
-    cd "$EMSDK"
-    ./emsdk install latest
-    ./emsdk activate latest
-    source ./emsdk_env.sh
+# Use the emcc from emsdk-npm
+EMCC="$EMSDK_DIR/bin/emcc"
+
+# Check if emcc exists
+if [ ! -f "$EMCC" ]; then
+    echo "Error: emcc not found at $EMCC"
+    echo "Installing Emscripten SDK..."
+    
+    # Install emsdk if not present
+    cd "$EMSDK_DIR"
+    if [ -f "./emsdk" ]; then
+        ./emsdk install latest
+        ./emsdk activate latest
+    fi
     cd -
 fi
 
-# Verify emcc is available
+# Try to use emcc from PATH if the npm version doesn't work
 if ! command -v emcc &> /dev/null; then
-    echo "Error: emcc not found. Installing Emscripten via emsdk..."
-    cd "$EMSDK"
-    ./emsdk install latest
-    ./emsdk activate latest
-    source ./emsdk_env.sh
-    cd -
+    echo "Warning: emcc not found in PATH, trying npm version..."
+    EMCC="$EMSDK_DIR/bin/emcc"
 fi
 
 EMCC_FLAGS="-O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
@@ -50,20 +57,20 @@ EMCC_FLAGS="-O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
 INCLUDES="-I./app -I./app/core -I./app/gegl -I./libgimpbase -I./libgimpcolor"
 
 # Source files
-SOURCES="wasm/core-image.c \
-         app/core/gimpimage.c \
-         app/core/gimpdrawable.c \
-         app/core/gimplayer.c \
-         app/core/gimpchannel.c \
-         app/core/gimp-edit.c \
-         app/gegl/gimp-gegl-loops.cc \
-         app/gegl/gimp-gegl-apply-operation.c"
+SOURCES="../wasm/core-image.c"
 
 # Output directory
-mkdir -p dist/wasm
+mkdir -p ../dist/wasm
 
 # Compile to WebAssembly
 echo "Compiling Agent 1: Core Image Processing module..."
-emcc $SOURCES $INCLUDES $EMCC_FLAGS -o dist/wasm/core-image.js
 
-echo "Build complete! Output: dist/wasm/core-image.js and core-image.wasm"
+# Use emcc command
+if command -v emcc &> /dev/null; then
+    emcc $SOURCES $INCLUDES $EMCC_FLAGS -o ../dist/wasm/core-image.js
+else
+    echo "Error: emcc command not found. Please install Emscripten SDK manually."
+    exit 1
+fi
+
+echo "Build complete! Output: ../dist/wasm/core-image.js and core-image.wasm"
