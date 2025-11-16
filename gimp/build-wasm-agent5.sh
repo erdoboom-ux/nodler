@@ -2,6 +2,15 @@
 #!/bin/bash
 # Build script for Agent 5: Selection & Paths
 
+# Install and activate Emscripten if not already done
+if [ ! -f "../emsdk/emsdk" ]; then
+    echo "Installing Emscripten SDK..."
+    cd ../emsdk
+    ./emsdk install latest
+    ./emsdk activate latest
+    cd ../gimp
+fi
+
 # Source Emscripten environment
 source ../emsdk/emsdk_env.sh
 
