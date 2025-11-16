@@ -4,11 +4,11 @@
 # Compiles C/C++ to WebAssembly using Emscripten
 
 # Install and activate Emscripten if not already done
-if [ ! -f "../emsdk/emsdk" ]; then
+if [ ! -f "../emsdk/upstream/emscripten/emcc" ]; then
     echo "Installing Emscripten SDK..."
     cd ../emsdk
-    ./emsdk install latest
-    ./emsdk activate latest
+    python3 emsdk.py install latest
+    python3 emsdk.py activate latest
     cd ../gimp
 fi
 
